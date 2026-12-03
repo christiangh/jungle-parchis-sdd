@@ -1,5 +1,16 @@
 @import 'tailwindcss';
 
+/*
+ * No screen scrolls, so pulling down past the top must not reload the page and lose the game
+ * (SPEC 009 RF-003). Only the vertical axis: the horizontal one keeps the swipe-back gesture.
+ */
+@layer base {
+  html,
+  body {
+    overscroll-behavior-y: none;
+  }
+}
+
 /* Design fonts (docs/design/avisos-y-campeon), served by the app: latin subset, only the weights used. */
 @font-face {
   font-family: 'Caprasimo';

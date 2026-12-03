@@ -61,7 +61,7 @@ Comandos: `pnpm test:once` en cada paso, `pnpm check` y `pnpm test:e2e` al cerra
 
 ## PARTE-02: Sin recarga por arrastre
 
-**Estado:** Pendiente
+**Estado:** En curso
 
 ### Enfoque
 
@@ -76,7 +76,7 @@ El gesto de arrastre no se puede simular en Chromium de escritorio: la prueba en
 
 ### Pasos
 
-- [ ] 1. `e2e/overscroll.spec.ts`: en la pantalla de inicio y, tras «¡A jugar!», en la de partida, `html` y `body` tienen `overscroll-behavior-y: none`. Se ejecuta y se ve fallar; después, la regla en `src/styles.css` hasta que pase. Estilo y prueba en el mismo paso, como permite P-07 para los estilos (RF-003).
+- [x] 1. `e2e/overscroll.spec.ts`: en la pantalla de inicio y, tras «¡A jugar!», en la de partida, `html` y `body` tienen `overscroll-behavior-y: none`. Se ejecuta y se ve fallar; después, la regla en `src/styles.css` hasta que pase. Estilo y prueba en el mismo paso, como permite P-07 para los estilos (RF-003).
 - [ ] 2. Revisión manual en un móvil Android con Chrome, que haces tú: con `pnpm ng serve --host 0.0.0.0` abierto desde el móvil en la misma red, arrastrar hacia abajo desde lo alto en la pantalla de inicio, en la de partida y en la de campeón (o, si llegar al ganador es largo, al menos en inicio y partida, porque el estilo es el mismo documento), y tocar el dado, una ficha, el engranaje y los botones. Resultado registrado en «Decisiones técnicas» (HU-02, RF-004, CE-03).
 
 ### Pruebas y trazabilidad
