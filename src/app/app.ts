@@ -46,8 +46,14 @@ import { Start } from './start/start';
   selector: 'jp-root',
   styleUrl: './app.css',
   templateUrl: './app.html',
-  // A touch anywhere outside the board's touch areas cancels the selection (RF-016).
-  host: { '(click)': 'store.cancel()' },
+  host: {
+    // A touch anywhere outside the board's touch areas cancels the selection (RF-016).
+    '(click)': 'store.cancel()',
+    // On every screen, the browser asks before reloading, closing or leaving the page, so an
+    // accidental reload never loses the game; staying leaves everything as it was (SPEC 009
+    // RF-001, RF-002).
+    '(window:beforeunload)': '$event.preventDefault()',
+  },
 })
 export class App {
   protected readonly store = inject(GameStore);
