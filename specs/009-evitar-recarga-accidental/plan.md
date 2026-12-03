@@ -6,7 +6,7 @@
 
 ## PARTE-01: Confirmación al salir
 
-**Estado:** Pendiente
+**Estado:** En curso
 
 ### Enfoque
 
@@ -22,7 +22,7 @@ No se usa `returnValue`: está obsoleto y `preventDefault()` basta en Chrome, Fi
 
 ### Pasos
 
-- [ ] 1. Tests en `app.spec.ts`, que lanzan un `beforeunload` cancelable en `window` y comprueban `defaultPrevented`: en la pantalla de inicio; en la partida durante la tirada inicial, con «Empieza el equipo X» y en un turno normal; con el menú abierto y con su confirmación de «Nueva partida»; en la pantalla de campeón (estado ganador construido); y tras «Nueva partida», de vuelta en la pantalla de inicio. Otro test comprueba que, con una ficha seleccionada, el evento deja igual el estado, la selección y el cartel (RF-002). Se ejecutan con `pnpm test:once` y se ven fallar en la aserción de `defaultPrevented` (P-07).
+- [x] 1. Tests en `app.spec.ts`, que lanzan un `beforeunload` cancelable en `window` y comprueban `defaultPrevented`: en la pantalla de inicio; en la partida durante la tirada inicial, con «Empieza el equipo X» y en un turno normal; con el menú abierto y con su confirmación de «Nueva partida»; en la pantalla de campeón (estado ganador construido); y tras «Nueva partida», de vuelta en la pantalla de inicio. Otro test comprueba que, con una ficha seleccionada, el evento deja igual el estado, la selección y el cartel (RF-002). Se ejecutan con `pnpm test:once` y se ven fallar en la aserción de `defaultPrevented` (P-07).
 - [ ] 2. Binding en `host` de `App`, hasta que pasen los tests del paso 1.
 - [ ] 3. `e2e/leave.spec.ts`: en una partida con una ficha seleccionada, `page.close({ runBeforeUnload: true })` hace aparecer un diálogo de tipo `beforeunload`; al rechazarlo (quedarse), la página sigue abierta con la misma selección y las mismas fichas. Después, al recargar y aceptar el diálogo, aparece la pantalla de inicio con los cuatro equipos activados. En la pantalla de inicio, tras tocar un equipo dos veces, cerrar pide la misma confirmación (HU-01, CE-01). Se ejecuta con `pnpm test:e2e`.
 
@@ -51,6 +51,7 @@ Comandos: `pnpm test:once` en cada paso, `pnpm check` y `pnpm test:e2e` al cerra
 
 ### Decisiones técnicas
 
+- **Sí:** el test de RF-002 pasa ya en el paso 1, porque hoy nada escucha el evento; es un test de no regresión que protege el estado cuando llegue el handler. Los siete de RF-001 fallan en `defaultPrevented`.
 - **Sí:** binding en el `host` de `App`. Es el componente raíz, vive toda la página y el proyecto ya usa `host` para los eventos.
 - **No:** servicio propio con `addEventListener`. Más código para algo que no depende del estado.
 - **Sí:** solo `preventDefault()`. Es el estándar actual; `returnValue` está obsoleto.

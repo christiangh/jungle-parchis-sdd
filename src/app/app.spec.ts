@@ -938,4 +938,98 @@ describe('App', () => {
       expect(rolls(fixture)).toEqual([`${MASCOTS.yellow} 3`, `${MASCOTS.red} 4`]);
     });
   });
+
+  describe('confirmación de salida', () => {
+    /** Fires the event the browser sends before leaving the page; prevented means it asks first. */
+    function leave(): Event {
+      const event = new Event('beforeunload', { cancelable: true });
+      window.dispatchEvent(event);
+      return event;
+    }
+
+    /** Clicks `selector` as a pointer would, failing the test when it is missing. */
+    function click(fixture: ComponentFixture<App>, selector: string): void {
+      const found = element(fixture, selector);
+      expect(found, selector).not.toBeNull();
+      found.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+      fixture.detectChanges();
+    }
+
+    it('HU-01.5, RF-001: en la pantalla de inicio, salir pide confirmación', async () => {
+      const fixture = await renderTeams(null);
+      expect(element(fixture, 'jp-start')).not.toBeNull();
+
+      expect(leave().defaultPrevented).toBe(true);
+    });
+
+    it('HU-01.4, RF-001: en la tirada inicial, salir pide confirmación', async () => {
+      await render();
+      expect(TestBed.inject(GameStore).state().initialRoll).not.toBeNull();
+
+      expect(leave().defaultPrevented).toBe(true);
+    });
+
+    it('HU-01.4, RF-001: con «Empieza el equipo X», salir pide confirmación', async () => {
+      const fixture = await render(3, 5, 2, 1);
+      spin(fixture, 4);
+      expect(element(fixture, 'jp-first-player')).not.toBeNull();
+
+      expect(leave().defaultPrevented).toBe(true);
+    });
+
+    it('HU-01.1, RF-001: en un turno de la partida, salir pide confirmación', async () => {
+      const fixture = await render(...EXIT);
+      play(fixture, EXIT);
+      expect(TestBed.inject(GameStore).state().initialRoll).toBeNull();
+
+      expect(leave().defaultPrevented).toBe(true);
+    });
+
+    it('HU-01.4, RF-001: con el menú abierto y con su confirmación de «Nueva partida», salir pide confirmación', async () => {
+      const fixture = await render();
+
+      click(fixture, 'jp-menu [data-gear]');
+      expect(leave().defaultPrevented, 'menú').toBe(true);
+
+      click(fixture, 'jp-menu [data-option="new-game"]');
+      expect(element(fixture, 'jp-menu [data-discard]')).not.toBeNull();
+      expect(leave().defaultPrevented, 'confirmación').toBe(true);
+    });
+
+    it('HU-01.6, RF-001: en la pantalla de campeón, salir pide confirmación', async () => {
+      const fixture = await renderShowing(storeShowing(GREEN_WON));
+      expect(element(fixture, 'jp-champion')).not.toBeNull();
+
+      expect(leave().defaultPrevented).toBe(true);
+    });
+
+    it('RF-001: tras descartar la partida desde el menú, en la pantalla de inicio salir pide confirmación', async () => {
+      const fixture = await render();
+      click(fixture, 'jp-menu [data-gear]');
+      click(fixture, 'jp-menu [data-option="new-game"]');
+      click(fixture, 'jp-menu [data-discard]');
+      expect(element(fixture, 'jp-start')).not.toBeNull();
+
+      expect(leave().defaultPrevented).toBe(true);
+    });
+
+    it('HU-01.2, RF-002: con una ficha seleccionada, pedir confirmación deja la partida, la selección y el cartel igual', async () => {
+      const fixture = await render(...EXIT);
+      play(fixture, EXIT);
+      const store = TestBed.inject(GameStore);
+      const [move] = store.legalMoves();
+      touch(fixture, move.pieceId);
+      const state = store.state();
+      const title = text(fixture, '[data-title]');
+
+      leave();
+      fixture.detectChanges();
+
+      expect(store.state()).toBe(state);
+      expect(store.selected()).toBe(move.pieceId);
+      expect(ghost(fixture)).not.toBeNull();
+      expect(halos(fixture)).toEqual([move.pieceId]);
+      expect(text(fixture, '[data-title]')).toBe(title);
+    });
+  });
 });
