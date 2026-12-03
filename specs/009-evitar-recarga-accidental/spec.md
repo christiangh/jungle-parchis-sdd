@@ -1,6 +1,6 @@
 # SPEC 009 — Evitar la recarga accidental
 
-> **Estado:** Aprobado
+> **Estado:** Implementado
 > **Depende de:** SPEC 008
 > **Fecha:** 2026-12-03
 > **Autor:** Christian Garcia
