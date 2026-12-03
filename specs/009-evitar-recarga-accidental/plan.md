@@ -61,7 +61,7 @@ Comandos: `pnpm test:once` en cada paso, `pnpm check` y `pnpm test:e2e` al cerra
 
 ## PARTE-02: Sin recarga por arrastre
 
-**Estado:** En curso
+**Estado:** Hecha
 
 ### Enfoque
 
@@ -77,7 +77,7 @@ El gesto de arrastre no se puede simular en Chromium de escritorio: la prueba en
 ### Pasos
 
 - [x] 1. `e2e/overscroll.spec.ts`: en la pantalla de inicio y, tras «¡A jugar!», en la de partida, `html` y `body` tienen `overscroll-behavior-y: none`. Se ejecuta y se ve fallar; después, la regla en `src/styles.css` hasta que pase. Estilo y prueba en el mismo paso, como permite P-07 para los estilos (RF-003).
-- [ ] 2. Revisión manual en un móvil Android con Chrome, que haces tú: con `pnpm ng serve --host 0.0.0.0` abierto desde el móvil en la misma red, arrastrar hacia abajo desde lo alto en la pantalla de inicio, en la de partida y en la de campeón (o, si llegar al ganador es largo, al menos en inicio y partida, porque el estilo es el mismo documento), y tocar el dado, una ficha, el engranaje y los botones. Resultado registrado en «Decisiones técnicas» (HU-02, RF-004, CE-03).
+- [x] 2. Revisión manual en un móvil Android con Chrome, que haces tú: con `pnpm ng serve --host 0.0.0.0` abierto desde el móvil en la misma red, arrastrar hacia abajo desde lo alto en la pantalla de inicio, en la de partida y en la de campeón (o, si llegar al ganador es largo, al menos en inicio y partida, porque el estilo es el mismo documento), y tocar el dado, una ficha, el engranaje y los botones. Resultado registrado en «Decisiones técnicas» (HU-02, RF-004, CE-03).
 
 ### Pruebas y trazabilidad
 
@@ -103,3 +103,5 @@ Ninguno: el cambio es una regla CSS y una prueba.
 - **Sí:** `overscroll-behavior-y: none` en `html` y `body`. Es el estándar para quitar la recarga por arrastre y el rebote vertical, sin JavaScript.
 - **No:** cancelar `touchmove` con JavaScript. Bloquea también gestos legítimos y obliga a escuchar eventos táctiles no pasivos, peor para el rendimiento.
 - **No:** `overscroll-behavior: none` en ambos ejes. En el eje horizontal quitaría el gesto de volver deslizando, y el spec deja fuera de alcance interceptar el gesto de volver.
+- **Revisión manual (CE-03):** en un móvil Android con Chrome, arrastrar hacia abajo desde lo alto no recarga la página, y el dado, las fichas, el engranaje y los botones responden igual.
+- **Cierre:** `pnpm check` (616 tests) y `pnpm test:e2e` (45 pruebas, incluida `screen.spec.ts`) en verde; `git diff master -- src/engine package.json` vacío; `localStorage` y `sessionStorage` solo aparecen en el texto de este plan.
