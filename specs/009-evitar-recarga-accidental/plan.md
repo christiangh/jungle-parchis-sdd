@@ -6,7 +6,7 @@
 
 ## PARTE-01: Confirmación al salir
 
-**Estado:** En curso
+**Estado:** Hecha
 
 ### Enfoque
 
@@ -56,3 +56,5 @@ Comandos: `pnpm test:once` en cada paso, `pnpm check` y `pnpm test:e2e` al cerra
 - **No:** servicio propio con `addEventListener`. Más código para algo que no depende del estado.
 - **Sí:** solo `preventDefault()`. Es el estándar actual; `returnValue` está obsoleto.
 - **Sí:** en la prueba en navegador, `page.close({ runBeforeUnload: true })` para quedarse. Playwright solo lanza `beforeunload` al cerrar si se le pide, y al rechazar el diálogo la página sigue abierta para comprobar el estado.
+- **Sí:** al recargar, la prueba espera el diálogo con `waitForEvent('dialog')` y comprueba que es de tipo `beforeunload` antes de aceptarlo. Ajuste de la revisión del cierre: con un manejador que solo acepta, la prueba pasaría aunque el navegador no preguntase.
+- **Cierre:** `pnpm check` (616 tests) y `pnpm test:e2e` (43 pruebas) en verde; sin el handler, las dos pruebas de `leave.spec.ts` fallan; `git diff master -- src/engine package.json` vacío.

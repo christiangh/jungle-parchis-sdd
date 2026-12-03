@@ -27,10 +27,10 @@ async function pieces(page: Page): Promise<Record<string, string>> {
 }
 
 /**
- * Tries to close the page and stays when the browser asks; returns the type of every dialog the
- * browser showed. Playwright only runs `beforeunload` on close when asked to.
+ * Tries to close the page and stays when the browser asks, checking that it asked exactly once
+ * with its own dialog. Playwright only runs `beforeunload` on close when asked to.
  */
-async function closeAndStay(page: Page): Promise<string[]> {
+async function closeAndStay(page: Page): Promise<void> {
   const shown: string[] = [];
   const stay = (dialog: Dialog) => {
     shown.push(dialog.type());
@@ -40,7 +40,6 @@ async function closeAndStay(page: Page): Promise<string[]> {
   await page.close({ runBeforeUnload: true });
   await expect.poll(() => shown).toEqual(['beforeunload']);
   page.off('dialog', stay);
-  return shown;
 }
 
 test('HU-01, CE-01: en la partida, salir pide confirmación; quedarse la deja igual y salir vuelve a la pantalla de inicio', async ({
@@ -56,16 +55,21 @@ test('HU-01, CE-01: en la partida, salir pide confirmación; quedarse la deja ig
   const before = await pieces(page);
 
   // HU-01.1, HU-01.2, RNF-002: the browser's own dialog; staying keeps the game and the selection.
-  expect(await closeAndStay(page)).toEqual(['beforeunload']);
+  await closeAndStay(page);
   expect(page.isClosed()).toBe(false);
   await expect(page.getByRole('dialog')).toHaveCount(0);
   await expect(page.locator('jp-turn-banner [data-title]')).toHaveText(title!);
   await expect(ghost(page)).toBeVisible();
   expect(await pieces(page)).toEqual(before);
 
-  // HU-01.3: leaving reloads and shows the start screen with the four teams switched on.
-  page.once('dialog', (dialog) => void dialog.accept());
-  await page.reload();
+  // HU-01.1, HU-01.3: reloading asks too, and leaving shows the start screen with the four teams
+  // switched on.
+  const asked = page.waitForEvent('dialog');
+  const reload = page.reload();
+  const dialog = await asked;
+  expect(dialog.type()).toBe('beforeunload');
+  await dialog.accept();
+  await reload;
   const screen = startScreen(page);
   await expect(screen).toBeVisible();
   for (const team of TEAMS) {
@@ -84,7 +88,7 @@ test('HU-01.5, CE-01: en la pantalla de inicio, tras tocarla, salir pide confirm
   await yellow.click();
   await expect(yellow).toHaveAttribute('aria-pressed', 'true');
 
-  expect(await closeAndStay(page)).toEqual(['beforeunload']);
+  await closeAndStay(page);
   expect(page.isClosed()).toBe(false);
   await expect(screen).toBeVisible();
 });
